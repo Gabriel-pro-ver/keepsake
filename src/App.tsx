@@ -290,6 +290,7 @@ export default function App() {
               <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><span className="serif" style={{ fontSize: 21 }}>{l}</span><span style={{ fontSize: 17, fontWeight: 600 }}>{p}</span></span>
               <span style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--mute)', whiteSpace: 'pre-line' }}>{s}</span>
             </button>))}
+          {backend.mode === 'supabase' && <p style={{ margin: 0, fontSize: 12, color: 'var(--mute)', textAlign: 'center' }}>Please pay with the same email you signed up with{user ? ` (${user.email})` : ''}.</p>}
           <button className="btn" onClick={pay}>{plan === 'pass' ? 'Get the Christmas Pass' : 'Get Keepsake Plus'}</button>
           <button className="link" onClick={() => go(after === 'result' ? 'result' : after === 'profile' ? 'profile' : 'home')}>Maybe later</button>
         </div>
