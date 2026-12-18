@@ -9,7 +9,7 @@
    - `VITE_WHOP_PASS_URL` = https://whop.com/growth-catalyst-coaching-courses-73d7/christmas-pass
    - `VITE_WHOP_PLUS_URL` = https://whop.com/growth-catalyst-coaching-courses-73d7/keepsake-plus-b0
    - `VITE_THEME` = Christmas
-4. Save and deploy. You get a `https://keepsake-xxx.pages.dev` address. Family links look like `/s/<id>`; `public/_redirects` makes them work.
+4. Save and deploy. You get a `https://keepsake-xxx.pages.dev` address. Family links look like `/s/<id>`; `wrangler.jsonc` (single-page-app mode) makes them work. Cloudflare's newer screen uses deploy command `npx wrangler deploy`, which reads that file.
 
 ## 2. Tell Supabase the address
 Supabase > Authentication > URL Configuration: set **Site URL** to your live address.
