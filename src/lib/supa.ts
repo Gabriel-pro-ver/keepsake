@@ -21,13 +21,13 @@ export const supa: Backend = {
     const { data } = sb.auth.onAuthStateChange((_e, s) => cb(s?.user ? { id: s.user.id, email: s.user.email ?? '' } : null))
     return () => data.subscription.unsubscribe()
   },
-  async signInEmail(email) {
-    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin } })
+  async signUp(email, password) {
+    const { data, error } = await sb.auth.signUp({ email, password })
     if (error) throw error
-    return 'check-email'
+    if (!data.session) throw new Error('Email confirmation is still switched on in Supabase. Turn it off to sign up instantly.')
   },
-  async verifyCode(email, code) {
-    const { error } = await sb.auth.verifyOtp({ email, token: code, type: 'email' })
+  async signIn(email, password) {
+    const { error } = await sb.auth.signInWithPassword({ email, password })
     if (error) throw error
   },
   async signInGoogle() { await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } }) },

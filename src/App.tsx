@@ -40,7 +40,7 @@ export default function App() {
   const [target, setTarget] = useState<Keepsake | null>(null); const [draft, setDraft] = useState('')
   const [lb, setLb] = useState<number | null>(null)
   const [after, setAfter] = useState<'profile' | 'save' | 'pay' | 'result' | 'home'>('home')
-  const [login, setLogin] = useState(false); const [email, setEmail] = useState(''); const [code, setCode] = useState(''); const [sent, setSent] = useState(false)
+  const [login, setLogin] = useState(false); const [email, setEmail] = useState(''); const [pw, setPw] = useState('')
   const [plan, setPlan] = useState<Plan>('pass'); const [busy, setBusy] = useState(false)
   const sx = useRef<number | null>(null); const tt = useRef<number>(0)
   const paid = profile.plan !== 'free'
@@ -91,7 +91,7 @@ export default function App() {
   }
   const onSave = () => {
     if (saved) return go('vault')
-    if (!user) { setAfter('save'); setLogin(false); setSent(false); return go('signup') }
+    if (!user) { setAfter('save'); setLogin(false); return go('signup') }
     keep()
   }
   const renderHD = async () => {
@@ -114,10 +114,9 @@ export default function App() {
   const auth = async () => {
     setBusy(true)
     try {
-      if (sent && backend.mode === 'supabase') await backend.verifyCode(email, code)
-      else { const r = await backend.signInEmail(email); if (r === 'check-email') { setSent(true); setBusy(false); return } }
+      if (login) await backend.signIn(email, pw); else await backend.signUp(email, pw)
       const nextScreen = after === 'save' ? 'result' : after === 'pay' ? 'paywall' : 'profile'
-      go(nextScreen); setSent(false); setCode('')
+      go(nextScreen); setPw('')
       if (after === 'save') setTimeout(keep, 50)
     } catch (e) { say(err(e)) } finally { setBusy(false) }
   }
@@ -270,11 +269,11 @@ export default function App() {
         <div className="scroll" style={{ justifyContent: 'center', paddingTop: 16 }}>
           <div style={{ position: 'absolute', top: 16, left: 16 }}><Back onClick={() => go(after === 'save' ? 'result' : 'profile')} /></div>
           <h1 style={{ margin: 0, fontSize: 33, lineHeight: 1.15, textAlign: 'center' }}>{login ? 'Welcome back' : after === 'save' ? 'Keep this forever' : 'Create your account'}</h1>
-          <p style={{ margin: '0 0 8px', fontSize: 14, color: 'var(--mute)', textAlign: 'center' }}>{sent ? `We sent a code to ${email}` : login ? 'Your moments are waiting.' : 'A free account keeps it safe in your vault.'}</p>
-          {!sent && <label className="field">Email<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></label>}
-          {sent && <label className="field">6-digit code<input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" /></label>}
-          <button className="btn" disabled={busy || !email || (sent && !code)} onClick={auth}>{sent ? 'Confirm' : login ? 'Send me a code' : 'Create free account'}</button>
-          {!sent && <button className="link" style={{ color: 'var(--main)' }} onClick={() => setLogin(!login)}>{login ? 'New here? Create an account' : 'I already have an account'}</button>}
+          <p style={{ margin: '0 0 8px', fontSize: 14, color: 'var(--mute)', textAlign: 'center' }}>{login ? 'Your moments are waiting.' : 'A free account keeps it safe in your vault.'}</p>
+          <label className="field">Email<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></label>
+          <label className="field">Password<input type="password" autoComplete={login ? 'current-password' : 'new-password'} value={pw} onChange={(e) => setPw(e.target.value)} placeholder="At least 8 characters" /></label>
+          <button className="btn" disabled={busy || !email || pw.length < 8} onClick={auth}>{login ? 'Log in' : 'Create free account'}</button>
+          <button className="link" style={{ color: 'var(--main)' }} onClick={() => setLogin(!login)}>{login ? 'New here? Create an account' : 'I already have an account'}</button>
         </div>
       )}
 
@@ -301,7 +300,7 @@ export default function App() {
           <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 6 }}><span style={{ fontSize: 12, color: 'var(--mute)' }}>Your plan</span><span className="serif" style={{ fontSize: 23 }}>{profile.plan === 'free' ? 'Free' : profile.plan === 'pass' ? 'Christmas Pass' : 'Keepsake Plus'}</span><span style={{ fontSize: 13, color: 'var(--mute)' }}>{paid ? `${profile.filmsLeft} HD films left` : '1 keepsake, free preview'}</span></div>
           <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 6 }}><span style={{ fontSize: 12, color: 'var(--mute)' }}>In your vault</span><span className="serif" style={{ fontSize: 23 }}>{vault.length === 1 ? '1 keepsake' : `${vault.length} keepsakes`}</span></div>
           {!paid && <button className="btn" onClick={() => { setAfter('profile'); go('paywall') }}>See plans</button>}
-          <button className="btn2" onClick={async () => { if (user) { await backend.signOut(); setUser(null); setVault([]); setProfile({ plan: 'free', filmsLeft: 1 }); say('Logged out') } else { setAfter('profile'); setSent(false); go('signup') } }}>{user ? 'Log out' : 'Sign up or log in'}</button>
+          <button className="btn2" onClick={async () => { if (user) { await backend.signOut(); setUser(null); setVault([]); setProfile({ plan: 'free', filmsLeft: 1 }); say('Logged out') } else { setAfter('profile'); go('signup') } }}>{user ? 'Log out' : 'Sign up or log in'}</button>
           <button className="link" onClick={() => { setOb(0); go('onboard') }}>See the intro again</button>
         </div>
       )}

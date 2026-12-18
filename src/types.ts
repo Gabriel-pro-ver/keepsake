@@ -13,8 +13,8 @@ export interface Backend {
   mode: 'local' | 'supabase'
   getUser(): Promise<User | null>
   onAuth(cb: (u: User | null) => void): () => void
-  signInEmail(email: string): Promise<string>
-  verifyCode(email: string, code: string): Promise<void>
+  signUp(email: string, password: string): Promise<void>
+  signIn(email: string, password: string): Promise<void>
   signInGoogle(): Promise<void>
   signOut(): Promise<void>
   getProfile(): Promise<Profile>
