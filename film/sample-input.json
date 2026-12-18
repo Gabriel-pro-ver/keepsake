@@ -1,0 +1,15 @@
+{
+  "title": "Christmas at Grandma's",
+  "dateLabel": "Dec 25, 2026",
+  "fromName": "The Okafors",
+  "vibe": "Trailer",
+  "items": [
+    { "url": "https://picsum.photos/id/1015/800/1200.jpg", "isVideo": false, "caption": "The tree went up at last" },
+    { "url": "https://picsum.photos/id/1025/800/1200.jpg", "isVideo": false, "caption": "" },
+    { "url": "https://picsum.photos/id/1011/800/1200.jpg", "isVideo": false, "caption": "Everyone squeezed in" },
+    { "url": "https://picsum.photos/id/1043/800/1200.jpg", "isVideo": false, "caption": "" },
+    { "url": "https://picsum.photos/id/1062/800/1200.jpg", "isVideo": false, "caption": "Best gift of the year" },
+    { "url": "https://picsum.photos/id/1074/800/1200.jpg", "isVideo": false, "caption": "" }
+  ],
+  "music": { "url": "", "bpm": 100, "firstBeatSec": 0 }
+}

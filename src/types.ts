@@ -1,7 +1,7 @@
 export type Kind = 'Film' | 'Slideshow' | 'Collection'
 export type Vibe = 'Cozy' | 'Party' | 'Nostalgic' | 'Trailer'
 export type Plan = 'free' | 'pass' | 'plus'
-export interface Item { id: string; src: string; isVideo: boolean; file?: File }
+export interface Item { id: string; src: string; isVideo: boolean; caption?: string; file?: File }
 export interface Keepsake {
   id: string; title: string; kind: Kind; vibe: Vibe; dateLabel: string
   items: Item[]; fromName?: string; videoUrl?: string | null; shareId?: string; status?: 'none' | 'rendering' | 'done' | 'failed'

@@ -194,6 +194,8 @@ export default function App() {
             {items.map((t, i) => (
               <div key={t.id} className="card" style={{ borderRadius: 18 }}>
                 {t.isVideo ? <video src={t.src} muted playsInline style={{ display: 'block', width: '100%', height: 150, objectFit: 'cover' }} /> : <img src={t.src} alt="" style={{ display: 'block', width: '100%', height: 150, objectFit: 'cover' }} />}
+                <input aria-label="Caption for this photo" maxLength={60} value={t.caption ?? ''} placeholder="Add a caption" onChange={(e) => setItems((a) => a.map((x) => (x.id === t.id ? { ...x, caption: e.target.value } : x)))}
+                  style={{ width: '100%', height: 40, border: 0, borderTop: '1px solid #ECE6DA', padding: '0 12px', fontSize: 13, background: '#fff', outline: 'none' }} />
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <button style={{ width: 48, height: 44, border: 0, background: 'none' }} aria-label="Move earlier" onClick={() => move(i, -1)}>←</button>
                   <button style={{ minWidth: 48, height: 44, border: 0, background: 'none', fontSize: 12, fontWeight: 500, color: 'var(--accent2)' }} onClick={() => setItems(items.filter((x) => x.id !== t.id))}>Remove</button>

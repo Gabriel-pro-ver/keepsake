@@ -7,12 +7,12 @@ export const sb = url && key ? createClient(url, key) : (null as never)
 const BUCKET = 'moments'
 const pub = (path: string) => sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
 
-type Row = { id: string; title: string; kind: Keepsake['kind']; vibe: Keepsake['vibe']; date_label: string; from_name?: string | null; video_url: string | null; render_status: Keepsake['status']; share_id: string; keepsake_items?: { id: string; path: string; is_video: boolean; position: number }[] }
+type Row = { id: string; title: string; kind: Keepsake['kind']; vibe: Keepsake['vibe']; date_label: string; from_name?: string | null; video_url: string | null; render_status: Keepsake['status']; share_id: string; keepsake_items?: { id: string; path: string; is_video: boolean; position: number; caption?: string }[] }
 const toK = (r: Row): Keepsake => ({
   id: r.id, title: r.title, kind: r.kind, vibe: r.vibe, dateLabel: r.date_label, fromName: r.from_name ?? '', videoUrl: r.video_url, status: r.render_status, shareId: r.share_id,
-  items: (r.keepsake_items ?? []).sort((a, b) => a.position - b.position).map((i): Item => ({ id: i.id, src: pub(i.path), isVideo: i.is_video })),
+  items: (r.keepsake_items ?? []).sort((a, b) => a.position - b.position).map((i): Item => ({ id: i.id, src: pub(i.path), isVideo: i.is_video, caption: i.caption ?? '' })),
 })
-const SEL = '*, keepsake_items(id, path, is_video, position)'
+const SEL = '*, keepsake_items(id, path, is_video, position, caption)'
 
 export const supa: Backend = {
   mode: 'supabase',
@@ -52,7 +52,7 @@ export const supa: Backend = {
       const path = `${u.id}/${row.id}/${crypto.randomUUID()}.${ext}`
       const up = await sb.storage.from(BUCKET).upload(path, it.file, { contentType: it.file.type })
       if (up.error) throw up.error
-      rows.push({ keepsake_id: row.id, path, is_video: it.isVideo, position: i })
+      rows.push({ keepsake_id: row.id, path, is_video: it.isVideo, position: i, caption: (it.caption ?? '').slice(0, 60) })
     }
     if (rows.length) { const r = await sb.from('keepsake_items').insert(rows); if (r.error) throw r.error }
     const { data } = await sb.from('keepsakes').select(SEL).eq('id', row.id).single()

@@ -28,6 +28,7 @@ export function Stage({ k }: { k: Keepsake }) {
             transition: film ? 'opacity 1s ease, transform 3.5s ease' : 'transform .5s ease' }
           return it.isVideo ? <video key={it.id} src={it.src} muted autoPlay loop playsInline style={style} /> : <img key={it.id} src={it.src} alt="" draggable={false} style={style} />
         })}
+        {!k.videoUrl && k.items[idx]?.caption && <div style={{ position: 'absolute', left: 16, right: 16, bottom: 20, textAlign: 'center', color: '#fff', fontSize: 15, fontWeight: 500, textShadow: '0 2px 10px rgba(0,0,0,.7)', pointerEvents: 'none' }}>{k.items[idx].caption}</div>}
       </div>
       {!k.videoUrl && (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 14 }}>
