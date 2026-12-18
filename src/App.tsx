@@ -30,7 +30,7 @@ export default function App() {
   const [vault, setVault] = useState<Keepsake[]>([])
   const [filter, setFilter] = useState('All')
   const [items, setItems] = useState<Item[]>([])
-  const [name, setName] = useState(''); const [date, setDate] = useState('')
+  const [name, setName] = useState(''); const [date, setDate] = useState(''); const [from, setFrom] = useState('')
   const [kind, setKind] = useState<Kind>('Film'); const [vibe, setVibe] = useState<Vibe>('Cozy')
   const [cur, setCur] = useState<Keepsake | null>(null)
   const [saved, setSaved] = useState(false)
@@ -69,7 +69,7 @@ export default function App() {
 
   const startOver = () => {
     if (!paid && (vault.length >= 1) && backend.mode === 'supabase') { setAfter('home'); return go('paywall') }
-    setItems([]); setName(''); setDate(''); setKind('Film'); setVibe('Cozy'); go('upload')
+    setItems([]); setName(''); setDate(''); setFrom(''); setKind('Film'); setVibe('Cozy'); go('upload')
   }
   const move = (i: number, d: number) => setItems((a) => { const b = a.slice(), j = i + d; if (j < 0 || j >= b.length) return a; [b[i], b[j]] = [b[j], b[i]]; return b })
   const addFiles = (fl: FileList | null) => {
@@ -78,13 +78,13 @@ export default function App() {
   }
   const make = () => {
     const d = date ? new Date(date + 'T12:00') : new Date()
-    setCur({ id: 'draft', title: name.trim() || 'Christmas at Grandma\u2019s', kind, vibe, items: items.slice(), dateLabel: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) })
+    setCur({ id: 'draft', fromName: from.trim(), title: name.trim() || 'Christmas at Grandma\u2019s', kind, vibe, items: items.slice(), dateLabel: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) })
     go('making')
   }
   const keep = async () => {
     if (!cur) return; setBusy(true)
     try {
-      const k = await backend.save({ title: cur.title, kind: cur.kind, vibe: cur.vibe, date: cur.dateLabel, items: cur.items })
+      const k = await backend.save({ from: cur.fromName, title: cur.title, kind: cur.kind, vibe: cur.vibe, date: cur.dateLabel, items: cur.items })
       setCur(k); setSaved(true); setSparkle(true); say('Kept forever, in your vault'); setTimeout(() => setSparkle(false), 1400)
       await refresh()
     } catch (e) { say(err(e)) } finally { setBusy(false) }
@@ -212,6 +212,7 @@ export default function App() {
         <div className="scroll" style={{ gap: 22 }}>
           <h1 style={{ margin: 0, fontSize: 31 }}>Make it yours</h1>
           <label className="field">Name this moment<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Christmas at Grandma's" /></label>
+          <label className="field">Who is it from? (for the ending)<input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="The Okafors" /></label>
           <label className="field">Date (if you like)<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ fontSize: 13, fontWeight: 500 }}>What should it be?</div>
@@ -223,7 +224,7 @@ export default function App() {
           </div>
           {kind !== 'Collection' && <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ fontSize: 13, fontWeight: 500 }}>Pick a feeling</div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8 }}>{(['Cozy', 'Party', 'Nostalgic'] as Vibe[]).map((v) => <button key={v} className={'chip' + (vibe === v ? ' on' : '')} onClick={() => setVibe(v)}>{v}</button>)}</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 8 }}>{(['Cozy', 'Party', 'Nostalgic', 'Trailer'] as Vibe[]).map((v) => <button key={v} className={'chip' + (vibe === v ? ' on' : '')} onClick={() => setVibe(v)}>{v}</button>)}</div>
           </div>}
         </div>
         <div className="foot"><button className="btn" onClick={make}>Make it</button></div>

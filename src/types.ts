@@ -1,14 +1,14 @@
 export type Kind = 'Film' | 'Slideshow' | 'Collection'
-export type Vibe = 'Cozy' | 'Party' | 'Nostalgic'
+export type Vibe = 'Cozy' | 'Party' | 'Nostalgic' | 'Trailer'
 export type Plan = 'free' | 'pass' | 'plus'
 export interface Item { id: string; src: string; isVideo: boolean; file?: File }
 export interface Keepsake {
   id: string; title: string; kind: Kind; vibe: Vibe; dateLabel: string
-  items: Item[]; videoUrl?: string | null; shareId?: string; status?: 'none' | 'rendering' | 'done' | 'failed'
+  items: Item[]; fromName?: string; videoUrl?: string | null; shareId?: string; status?: 'none' | 'rendering' | 'done' | 'failed'
 }
 export interface User { id: string; email: string }
 export interface Profile { plan: Plan; filmsLeft: number }
-export interface NewKeepsake { title: string; kind: Kind; vibe: Vibe; date: string; items: Item[] }
+export interface NewKeepsake { from?: string; title: string; kind: Kind; vibe: Vibe; date: string; items: Item[] }
 export interface Backend {
   mode: 'local' | 'supabase'
   getUser(): Promise<User | null>

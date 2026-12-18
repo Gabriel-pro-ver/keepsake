@@ -15,5 +15,5 @@ export function applyTheme(name = ACTIVE_THEME) {
   return t
 }
 export const VIBE_FILTER: Record<string, string> = {
-  Cozy: 'saturate(1.05) sepia(.12)', Party: 'saturate(1.35) contrast(1.06)', Nostalgic: 'sepia(.5) contrast(.95)',
+  Cozy: 'saturate(1.05) sepia(.12)', Party: 'saturate(1.35) contrast(1.06)', Nostalgic: 'sepia(.5) contrast(.95)', Trailer: 'contrast(1.18) saturate(.85) brightness(.92)',
 }
