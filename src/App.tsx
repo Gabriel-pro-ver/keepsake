@@ -3,8 +3,9 @@ import { backend } from './lib/backend'
 import { ACTIVE_THEME, THEMES } from './theme'
 import type { Item, Keepsake, Kind, Plan, Profile, User, Vibe } from './types'
 import { Grid, Lightbox, Stage } from './screens/Viewer'
+import { Legal } from './screens/Legal'
 
-type Screen = 'onboard' | 'home' | 'upload' | 'custom' | 'making' | 'result' | 'shared' | 'vault' | 'signup' | 'paywall' | 'profile'
+type Screen = 'onboard' | 'home' | 'upload' | 'custom' | 'making' | 'result' | 'shared' | 'vault' | 'signup' | 'paywall' | 'profile' | 'legal'
 const demo = (k: string, i: number): Item => ({ id: k + i, src: `/demo/${k}.svg`, isVideo: false })
 const STATUS = ['Gathering your moments', 'Finding the good light', 'Adding a little magic', 'Tying the ribbon', 'Almost ready']
 const OB = [
@@ -18,7 +19,11 @@ const KINDS: [Kind, string, string][] = [
   ['Collection', 'All of it, laid out like a photo book', '/demo/snow.svg'],
 ]
 const Back = ({ onClick }: { onClick: () => void }) => <button className="round" aria-label="Back" onClick={onClick}>←</button>
-const err = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong')
+const err = (e: unknown) => {
+  const m = e && typeof e === 'object' && 'message' in e ? String((e as { message: unknown }).message) : ''
+  if (m.includes('free_limit')) return 'Free accounts keep one keepsake. Get a pass to keep more.'
+  return m || 'Something went wrong'
+}
 
 export default function App() {
   const sharedId = useMemo(() => location.pathname.match(/^\/s\/([\w-]+)/)?.[1] ?? null, [])
@@ -36,7 +41,7 @@ export default function App() {
   const [saved, setSaved] = useState(false)
   const [prog, setProg] = useState(0)
   const [toast, setToast] = useState(''); const [sparkle, setSparkle] = useState(false)
-  const [sheet, setSheet] = useState<null | 'menu' | 'rename' | 'delete' | 'share'>(null)
+  const [sheet, setSheet] = useState<null | 'menu' | 'rename' | 'delete' | 'share' | 'account'>(null)
   const [target, setTarget] = useState<Keepsake | null>(null); const [draft, setDraft] = useState('')
   const [lb, setLb] = useState<number | null>(null)
   const [after, setAfter] = useState<'profile' | 'save' | 'pay' | 'result' | 'home'>('home')
@@ -277,6 +282,7 @@ export default function App() {
           <label className="field">Password<input type="password" autoComplete={login ? 'current-password' : 'new-password'} value={pw} onChange={(e) => setPw(e.target.value)} placeholder="At least 8 characters" /></label>
           <button className="btn" disabled={busy || !email || pw.length < 8} onClick={auth}>{login ? 'Log in' : 'Create free account'}</button>
           <button className="link" style={{ color: 'var(--main)' }} onClick={() => setLogin(!login)}>{login ? 'New here? Create an account' : 'I already have an account'}</button>
+          <button className="link" style={{ fontSize: 12 }} onClick={() => go('legal')}>By continuing you agree to our Privacy and Terms</button>
         </div>
       )}
 
@@ -306,6 +312,15 @@ export default function App() {
           {!paid && <button className="btn" onClick={() => { setAfter('profile'); go('paywall') }}>See plans</button>}
           <button className="btn2" onClick={async () => { if (user) { await backend.signOut(); setUser(null); setVault([]); setProfile({ plan: 'free', filmsLeft: 1 }); say('Logged out') } else { setAfter('profile'); go('signup') } }}>{user ? 'Log out' : 'Sign up or log in'}</button>
           <button className="link" onClick={() => { setOb(0); go('onboard') }}>See the intro again</button>
+          <button className="link" onClick={() => go('legal')}>Privacy and Terms</button>
+          {user && <button className="link" style={{ color: 'var(--accent2)' }} onClick={() => setSheet('account')}>Delete my account</button>}
+        </div>
+      )}
+
+      {screen === 'legal' && (
+        <div className="scroll" style={{ paddingTop: 16 }}>
+          <div><Back onClick={() => go('profile')} /></div>
+          <Legal />
         </div>
       )}
 
@@ -321,7 +336,7 @@ export default function App() {
 
       {sheet && (
         <div className="sheetbg"><div className="sheet">
-          <div className="serif" style={{ fontSize: 23, textAlign: 'center' }}>{sheet === 'share' ? 'Share with family' : sheet === 'rename' ? 'Rename' : sheet === 'delete' ? `Delete "${(target ?? cur)?.title}"?` : target?.title}</div>
+          <div className="serif" style={{ fontSize: 23, textAlign: 'center' }}>{sheet === 'share' ? 'Share with family' : sheet === 'rename' ? 'Rename' : sheet === 'account' ? 'Delete your account?' : sheet === 'delete' ? `Delete "${(target ?? cur)?.title}"?` : target?.title}</div>
           {sheet === 'menu' && target && <>
             <button className="btn2" style={{ minHeight: 50 }} onClick={() => { setCur(target); setSaved(true); go('result') }}>Open</button>
             <button className="btn2" style={{ minHeight: 50 }} onClick={() => { setDraft(target.title); setSheet('rename') }}>Rename</button>
@@ -331,6 +346,9 @@ export default function App() {
             <label className="field">New name<input value={draft} onChange={(e) => setDraft(e.target.value)} /></label>
             <button className="btn" onClick={async () => { const t = draft.trim() || target.title; await backend.rename(target.id, t); setSheet(null); refresh() }}>Save name</button></>}
           {sheet === 'delete' && target && <button className="btn" style={{ background: 'var(--accent2)' }} onClick={async () => { await backend.remove(target.id); setSheet(null); say('Deleted'); refresh() }}>Yes, delete it</button>}
+          {sheet === 'account' && <>
+            <div style={{ fontSize: 14, color: 'var(--mute)', textAlign: 'center', lineHeight: 1.5 }}>This removes your login, all your keepsakes and all your photos. It cannot be undone.</div>
+            <button className="btn" style={{ background: 'var(--accent2)' }} onClick={async () => { try { await backend.deleteAccount(); setUser(null); setVault([]); setProfile({ plan: 'free', filmsLeft: 1 }); setSheet(null); go('home'); say('Your account was deleted') } catch { setSheet(null); say('Could not delete it. Please try again.') } }}>Yes, delete everything</button></>}
           {sheet === 'share' && cur && <>
             <button className="btn2" style={{ minHeight: 50 }} onClick={async () => { const link = `${location.origin}/s/${cur.shareId ?? cur.id}`; try { await navigator.clipboard.writeText(link); say('Link copied') } catch { say(link) } setSheet(null) }}>Copy link</button>
             <button className="btn" onClick={() => { setSheet(null); go('shared') }}>See what family sees</button></>}

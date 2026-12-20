@@ -17,6 +17,7 @@ export interface Backend {
   signIn(email: string, password: string): Promise<void>
   signInGoogle(): Promise<void>
   signOut(): Promise<void>
+  deleteAccount(): Promise<void>
   getProfile(): Promise<Profile>
   list(): Promise<Keepsake[]>
   save(k: NewKeepsake): Promise<Keepsake>

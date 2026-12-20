@@ -20,6 +20,7 @@ export const local: Backend = {
   async signIn(email) { await this.signUp(email, '') },
   async signInGoogle() { await this.signUp('you@example.com', '') },
   async signOut() { user = null; write('ks.user', null); subs.forEach((f) => f(null)) },
+  async deleteAccount() { user = null; mem = []; plan = 'free'; write('ks.user', null); write('ks.items', []); write('ks.plan', 'free'); subs.forEach((f) => f(null)) },
   async getProfile(): Promise<Profile> { return { plan, filmsLeft: plan === 'free' ? 1 : 5 } },
   async list() { return mem },
   async save(k) {

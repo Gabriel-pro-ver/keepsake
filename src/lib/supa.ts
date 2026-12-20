@@ -32,6 +32,11 @@ export const supa: Backend = {
   },
   async signInGoogle() { await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } }) },
   async signOut() { await sb.auth.signOut() },
+  async deleteAccount() {
+    const { error } = await sb.functions.invoke('delete-account', { body: {} })
+    if (error) throw error
+    await sb.auth.signOut()
+  },
   async getProfile(): Promise<Profile> {
     const { data } = await sb.from('profiles').select('plan, films_left').maybeSingle()
     return { plan: (data?.plan ?? 'free') as Plan, filmsLeft: data?.films_left ?? 1 }
@@ -45,16 +50,25 @@ export const supa: Backend = {
     const u = await this.getUser(); if (!u) throw new Error('Please sign in')
     const { data: row, error } = await sb.from('keepsakes').insert({ user_id: u.id, title: k.title, kind: k.kind, vibe: k.vibe, date_label: k.date, from_name: k.from ?? '' }).select().single()
     if (error) throw error
-    const rows = []
-    for (let i = 0; i < k.items.length; i++) {
-      const it = k.items[i]; if (!it.file) continue
-      const ext = (it.file.name.split('.').pop() || 'bin').toLowerCase()
-      const path = `${u.id}/${row.id}/${crypto.randomUUID()}.${ext}`
-      const up = await sb.storage.from(BUCKET).upload(path, it.file, { contentType: it.file.type })
-      if (up.error) throw up.error
-      rows.push({ keepsake_id: row.id, path, is_video: it.isVideo, position: i, caption: (it.caption ?? '').slice(0, 60) })
+    const uploaded: string[] = []
+    try {
+      const rows = []
+      for (let i = 0; i < k.items.length; i++) {
+        const it = k.items[i]; if (!it.file) continue
+        const ext = (it.file.name.split('.').pop() || 'bin').toLowerCase()
+        const path = `${u.id}/${row.id}/${crypto.randomUUID()}.${ext}`
+        const up = await sb.storage.from(BUCKET).upload(path, it.file, { contentType: it.file.type })
+        if (up.error) throw up.error
+        uploaded.push(path)
+        rows.push({ keepsake_id: row.id, path, is_video: it.isVideo, position: i, caption: (it.caption ?? '').slice(0, 60) })
+      }
+      if (rows.length) { const r = await sb.from('keepsake_items').insert(rows); if (r.error) throw r.error }
+    } catch (e) {
+      // Do not leave a half-made keepsake behind (it would also use up a free account's one keepsake).
+      if (uploaded.length) await sb.storage.from(BUCKET).remove(uploaded)
+      await sb.from('keepsakes').delete().eq('id', row.id)
+      throw e
     }
-    if (rows.length) { const r = await sb.from('keepsake_items').insert(rows); if (r.error) throw r.error }
     const { data } = await sb.from('keepsakes').select(SEL).eq('id', row.id).single()
     return toK(data as Row)
   },
