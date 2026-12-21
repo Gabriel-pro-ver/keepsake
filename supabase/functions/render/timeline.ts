@@ -351,17 +351,24 @@ function makeMediaClip(shot: Shot, recipe: Recipe, vibe: FilmInput['vibe'], shot
   return clip
 }
 
-function makeLetterboxBar(position: 'top' | 'bottom', start: number, totalSeconds: number): Record<string, unknown> {
+// Cinema bars. Verified on rendered frames: a shape clip ignores position 'top'/'bottom' (it lands in the
+// middle), so the bar is centred and pushed to the edge with offset. A 30px bar on a 1280px-tall frame
+// centred 0.4883 of the height from the middle sits exactly on the edge. Positive y moves up.
+const BAR_PX = 30
+const BAR_EDGE_OFFSET = 0.5 - BAR_PX / 2 / 1280
+
+function makeLetterboxBar(edge: 'top' | 'bottom', start: number, totalSeconds: number): Record<string, unknown> {
   return {
     asset: {
       type: 'shape',
       shape: 'rectangle',
-      rectangle: { width: 720, height: 30 },
+      rectangle: { width: 720, height: BAR_PX },
       fill: { color: '#050505', opacity: 1 },
     },
     start,
     length: Math.max(0, totalSeconds - start),
-    position,
+    position: 'center',
+    offset: { y: edge === 'top' ? BAR_EDGE_OFFSET : -BAR_EDGE_OFFSET },
   }
 }
 
@@ -453,7 +460,7 @@ export function buildTimeline(inp: FilmInput): FilmOutput {
         width: PORTRAIT_TEXT_WIDTH,
         height: 110,
         position: 'top',
-        offset: { y: 0.07 },
+        offset: { y: -0.07 },
         fontSize: 29,
         minFontSize: 21,
         family: vibe === 'Nostalgic' ? 'Arapey' : 'Open Sans',
@@ -475,7 +482,7 @@ export function buildTimeline(inp: FilmInput): FilmOutput {
         width: PORTRAIT_TEXT_WIDTH,
         height: 90,
         position: 'top',
-        offset: { y: 0.17 },
+        offset: { y: -0.17 },
         fontSize: 26,
         minFontSize: 22,
         weight: 800,
@@ -509,7 +516,7 @@ export function buildTimeline(inp: FilmInput): FilmOutput {
       width: PORTRAIT_TEXT_WIDTH,
       height: 220,
       position: 'bottom',
-      offset: { y: vibe === 'Trailer' ? -0.105 : -0.075 },
+      offset: { y: vibe === 'Trailer' ? 0.105 : 0.075 },
       fontSize: vibe === 'Trailer' ? 32 : 34,
       minFontSize: 21,
       family: vibe === 'Nostalgic' ? 'Arapey' : vibe === 'Party' ? 'Montserrat' : 'Open Sans',
@@ -531,7 +538,7 @@ export function buildTimeline(inp: FilmInput): FilmOutput {
     width: PORTRAIT_TEXT_WIDTH,
     height: 170,
     position: 'center',
-    offset: { y: -0.18 },
+    offset: { y: 0.18 },
     fontSize: 58,
     minFontSize: 36,
     weight: 800,
@@ -558,7 +565,7 @@ export function buildTimeline(inp: FilmInput): FilmOutput {
       width: PORTRAIT_TEXT_WIDTH,
       height: 230,
       position: 'center',
-      offset: { y: 0.18 },
+      offset: { y: -0.18 },
       fontSize: 34,
       minFontSize: 23,
       weight: 600,
@@ -574,6 +581,7 @@ export function buildTimeline(inp: FilmInput): FilmOutput {
   const mediaClips = shots.map((shot) => makeMediaClip(shot, recipe, vibe, shots.length))
   const tracks: Record<string, unknown>[] = []
 
+  // Shotstack offsets: positive y moves a clip UP, negative moves it DOWN (verified on rendered frames).
   // Shotstack layers tracks in array order: first track is topmost.
   if (titleTrack.length) tracks.push({ clips: titleTrack })
   if (kickerTrack.length) tracks.push({ clips: kickerTrack })
