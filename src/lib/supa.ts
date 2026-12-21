@@ -7,9 +7,9 @@ export const sb = url && key ? createClient(url, key) : (null as never)
 const BUCKET = 'moments'
 const pub = (path: string) => sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
 
-type Row = { id: string; title: string; kind: Keepsake['kind']; vibe: Keepsake['vibe']; date_label: string; from_name?: string | null; video_url: string | null; render_status: Keepsake['status']; share_id: string; keepsake_items?: { id: string; path: string; is_video: boolean; position: number; caption?: string }[] }
+type Row = { id: string; title: string; kind: Keepsake['kind']; vibe: Keepsake['vibe']; date_label: string; from_name?: string | null; end_text?: string | null; video_url: string | null; render_status: Keepsake['status']; share_id: string; keepsake_items?: { id: string; path: string; is_video: boolean; position: number; caption?: string }[] }
 const toK = (r: Row): Keepsake => ({
-  id: r.id, title: r.title, kind: r.kind, vibe: r.vibe, dateLabel: r.date_label, fromName: r.from_name ?? '', videoUrl: r.video_url, status: r.render_status, shareId: r.share_id,
+  id: r.id, title: r.title, kind: r.kind, vibe: r.vibe, dateLabel: r.date_label, fromName: r.from_name ?? '', endText: r.end_text ?? '', videoUrl: r.video_url, status: r.render_status, shareId: r.share_id,
   items: (r.keepsake_items ?? []).sort((a, b) => a.position - b.position).map((i): Item => ({ id: i.id, src: pub(i.path), isVideo: i.is_video, caption: i.caption ?? '' })),
 })
 const SEL = '*, keepsake_items(id, path, is_video, position, caption)'
@@ -48,7 +48,7 @@ export const supa: Backend = {
   },
   async save(k) {
     const u = await this.getUser(); if (!u) throw new Error('Please sign in')
-    const { data: row, error } = await sb.from('keepsakes').insert({ user_id: u.id, title: k.title, kind: k.kind, vibe: k.vibe, date_label: k.date, from_name: k.from ?? '' }).select().single()
+    const { data: row, error } = await sb.from('keepsakes').insert({ user_id: u.id, title: k.title, kind: k.kind, vibe: k.vibe, date_label: k.date, from_name: k.from ?? '', end_text: k.endText ?? '' }).select().single()
     if (error) throw error
     const uploaded: string[] = []
     try {

@@ -15,6 +15,7 @@ export type FilmInput = {
   items: FilmItem[]
   music?: FilmMusic // when present, every cut lands on a beat
   maxSeconds?: number // hard cap, default 60
+  endText?: string // optional ending message on the closing card. Default: "Merry Christmas"
 }
 export type FilmOutput = { timeline: Record<string, unknown>; output: Record<string, unknown>; totalSeconds: number }
 
@@ -400,7 +401,15 @@ export function buildTimeline(inp: FilmInput): FilmOutput {
   const totalSeconds = Math.min(maxSeconds, mediaEnd + OUTRO_SECONDS)
   const actualEndCardStart = Math.max(0, totalSeconds - OUTRO_SECONDS)
 
-  const titleText = cleanText(inp.title) || 'A Christmas to Remember'
+  // The closing message is chosen by the customer. The fallback title and the opening tag follow its occasion.
+  const endMessage = cleanText(inp.endText).slice(0, 40) || 'Merry Christmas'
+  const endUpper = endMessage.toUpperCase()
+  const occasion: 'christmas' | 'newyear' | 'custom' = /NEW YEAR/.test(endUpper)
+    ? 'newyear'
+    : /CHRISTMAS|XMAS/.test(endUpper) ? 'christmas' : 'custom'
+  const wrappedEnd = wrapText(endMessage, 16, 2)
+  const titleText = cleanText(inp.title)
+    || (occasion === 'christmas' ? 'A Christmas to Remember' : occasion === 'newyear' ? 'A Year to Remember' : 'A Moment to Remember')
   const wrappedTitle = wrapText(titleText, 17, 3)
   const wrappedDate = wrapText(cleanText(inp.dateLabel), 25, 2)
   const wrappedFrom = wrapText(cleanText(inp.fromName), 26, 3)
@@ -476,7 +485,7 @@ export function buildTimeline(inp: FilmInput): FilmOutput {
     }
 
     if (vibe === 'Trailer' && !wrappedDate.text) {
-      kickerTrack.push(richTextClip('A CHRISTMAS FILM', {
+      kickerTrack.push(richTextClip(occasion === 'christmas' ? 'A CHRISTMAS FILM' : occasion === 'newyear' ? 'A NEW YEAR FILM' : 'A KEEPSAKE FILM', {
         start: firstShot.start,
         length: Math.min(firstShot.length, beatSeconds ? beatSeconds * 4 : 2.2),
         width: PORTRAIT_TEXT_WIDTH,
@@ -532,7 +541,7 @@ export function buildTimeline(inp: FilmInput): FilmOutput {
 
   // The final four seconds are a clean, dark end card. No photo is allowed to
   // bleed into this reserved ending.
-  const outroHeading = richTextClip('MERRY CHRISTMAS', {
+  const outroHeading = richTextClip(wrappedEnd.text, {
     start: actualEndCardStart,
     length: OUTRO_SECONDS,
     width: PORTRAIT_TEXT_WIDTH,

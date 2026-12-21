@@ -4,11 +4,11 @@ export type Plan = 'free' | 'pass' | 'plus'
 export interface Item { id: string; src: string; isVideo: boolean; caption?: string; file?: File }
 export interface Keepsake {
   id: string; title: string; kind: Kind; vibe: Vibe; dateLabel: string
-  items: Item[]; fromName?: string; videoUrl?: string | null; shareId?: string; status?: 'none' | 'rendering' | 'done' | 'failed'
+  items: Item[]; fromName?: string; endText?: string; videoUrl?: string | null; shareId?: string; status?: 'none' | 'rendering' | 'done' | 'failed'
 }
 export interface User { id: string; email: string }
 export interface Profile { plan: Plan; filmsLeft: number }
-export interface NewKeepsake { from?: string; title: string; kind: Kind; vibe: Vibe; date: string; items: Item[] }
+export interface NewKeepsake { from?: string; endText?: string; title: string; kind: Kind; vibe: Vibe; date: string; items: Item[] }
 export interface Backend {
   mode: 'local' | 'supabase'
   getUser(): Promise<User | null>

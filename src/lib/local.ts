@@ -25,7 +25,7 @@ export const local: Backend = {
   async list() { return mem },
   async save(k) {
     const id = 'k' + Date.now()
-    const s: Keepsake = { id, title: k.title, kind: k.kind, vibe: k.vibe, dateLabel: k.date, fromName: k.from, items: k.items.map(({ id, src, isVideo, caption }) => ({ id, src, isVideo, caption })), shareId: id }
+    const s: Keepsake = { id, title: k.title, kind: k.kind, vibe: k.vibe, dateLabel: k.date, fromName: k.from, endText: k.endText, items: k.items.map(({ id, src, isVideo, caption }) => ({ id, src, isVideo, caption })), shareId: id }
     mem = [s, ...mem]; write('ks.items', mem.filter((m) => !m.items.some((i) => i.src.startsWith('blob:')))); return s
   },
   async rename(id, title) { mem = mem.map((m) => (m.id === id ? { ...m, title } : m)); write('ks.items', mem) },

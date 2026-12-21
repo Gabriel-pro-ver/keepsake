@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
   const base = `${Deno.env.get('SUPABASE_URL')}/storage/v1/object/public/moments/`
   const items = [...k.keepsake_items].sort((a: any, b: any) => a.position - b.position)
   const film = buildTimeline({
-    title: k.title, dateLabel: k.date_label ?? '', fromName: k.from_name ?? '', vibe: k.vibe,
+    title: k.title, dateLabel: k.date_label ?? '', fromName: k.from_name ?? '', endText: k.end_text ?? '', vibe: k.vibe,
     items: items.map((it: any) => ({ url: base + it.path, isVideo: it.is_video, caption: it.caption ?? '' })),
     music: musicFor(k.vibe),
   })
