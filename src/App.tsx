@@ -156,13 +156,13 @@ export default function App() {
   return (
     <div className="app">
       {screen === 'onboard' && (
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '16px 24px 28px', gap: 22 }}>
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', padding: '12px 24px calc(20px + env(safe-area-inset-bottom))', gap: 'clamp(10px, 2.6dvh, 22px)' }}>
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}><button className="link" onClick={() => { localStorage.setItem('ks.seen', '1'); go('home') }}>Skip</button></div>
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 28, textAlign: 'center', touchAction: 'pan-y' }}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 'clamp(12px, 3dvh, 28px)', textAlign: 'center', touchAction: 'pan-y', minHeight: 0 }}
             onPointerDown={(e) => (sx.current = e.clientX)}
             onPointerUp={(e) => { const d = e.clientX - (sx.current ?? e.clientX); if (Math.abs(d) > 40) setOb((o) => Math.max(0, Math.min(2, o + (d < 0 ? 1 : -1)))) }}>
-            <img src={OB[ob].img} alt="" draggable={false} style={{ width: '100%', height: 400, objectFit: 'cover', borderRadius: '180px 180px 28px 28px', boxShadow: '0 16px 36px rgba(31,29,26,.18)' }} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}><h1 style={{ margin: 0, fontSize: 32 }}>{OB[ob].title}</h1><p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: 'var(--mute)' }}>{OB[ob].sub}</p></div>
+            <img src={OB[ob].img} alt="" draggable={false} style={{ width: '100%', height: 'clamp(150px, 40dvh, 400px)', flexShrink: 1, minHeight: 0, objectFit: 'cover', borderRadius: '180px 180px 28px 28px', boxShadow: '0 16px 36px rgba(31,29,26,.18)' }} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}><h1 style={{ margin: 0, fontSize: 'clamp(26px, 8vw, 32px)' }}>{OB[ob].title}</h1><p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: 'var(--mute)' }}>{OB[ob].sub}</p></div>
           </div>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>{OB.map((_, i) => <div key={i} style={{ width: i === ob ? 24 : 8, height: 8, borderRadius: 99, background: i === ob ? 'var(--main)' : '#DDD5C6', transition: 'width .3s' }} />)}</div>
           <button className="btn" onClick={() => { if (ob < 2) setOb(ob + 1); else { localStorage.setItem('ks.seen', '1'); go('home') } }}>{OB[ob].cta}</button>
@@ -175,12 +175,12 @@ export default function App() {
       {screen === 'home' && (
         <div className="scroll" style={{ position: 'relative', paddingTop: 28 }}>
           <div className="serif" style={{ fontStyle: 'italic', fontSize: 21, color: 'var(--main)', textAlign: 'center' }}>Keepsake</div>
-          <h1 style={{ margin: 0, fontSize: 38, lineHeight: 1.1, textAlign: 'center' }}>Your moments, made into a film</h1>
+          <h1 style={{ margin: 0, fontSize: 'clamp(28px, 9.5vw, 38px)', lineHeight: 1.1, textAlign: 'center' }}>Your moments, made into a film</h1>
           <Stage k={{ id: 'hero', title: '', kind: 'Film', vibe: 'Cozy', dateLabel: '', items: ['tree', 'window', 'snow', 'cocoa'].map(demo) }} />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8, textAlign: 'center' }}>
             {['Upload', 'Choose', 'Keep'].map((t, i) => <div key={t}><div className="serif" style={{ fontStyle: 'italic', fontSize: 22, color: 'var(--accent)' }}>{i + 1}</div><div style={{ fontSize: 13, fontWeight: 500 }}>{t}</div></div>)}
           </div>
-          <button className="btn" onClick={startOver}>Create a keepsake</button>
+          <button className="btn" style={{ position: 'sticky', bottom: 4, zIndex: 5, boxShadow: '0 8px 20px rgba(31,29,26,.22)' }} onClick={startOver}>Create a keepsake</button>
           {theme.snow && Array.from({ length: 14 }, (_, i) => <div key={i} className="snow" aria-hidden="true" style={{ left: (i * 29) % 360, width: 4 + (i % 3), height: 4 + (i % 3), animationDuration: `${9 + (i % 6)}s`, animationDelay: `${-i * 1.3}s` }} />)}
         </div>
       )}
@@ -282,7 +282,7 @@ export default function App() {
       )}
 
       {screen === 'signup' && (
-        <div className="scroll" style={{ justifyContent: 'center', paddingTop: 16 }}>
+        <div className="scroll" style={{ justifyContent: 'safe center', paddingTop: 72 }}>
           <div style={{ position: 'absolute', top: 16, left: 16 }}><Back onClick={() => go(after === 'save' ? 'result' : 'profile')} /></div>
           <h1 style={{ margin: 0, fontSize: 33, lineHeight: 1.15, textAlign: 'center' }}>{login ? 'Welcome back' : after === 'save' ? 'Keep this forever' : 'Create your account'}</h1>
           <p style={{ margin: '0 0 8px', fontSize: 14, color: 'var(--mute)', textAlign: 'center' }}>{login ? 'Your moments are waiting.' : 'A free account keeps it safe in your vault.'}</p>
