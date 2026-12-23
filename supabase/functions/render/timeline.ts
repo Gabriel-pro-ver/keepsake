@@ -6,7 +6,9 @@
 // ============================================================================
 
 export type FilmItem = { url: string; isVideo: boolean; caption: string }
-export type FilmMusic = { url: string; bpm: number; firstBeatSec?: number }
+// firstBeatSec = when the first beat lands in the FILM. trimSec = skip this many seconds of the song's start
+// (used to cut a long intro). volume is 0 to 1, default 0.8.
+export type FilmMusic = { url: string; bpm: number; firstBeatSec?: number; trimSec?: number; volume?: number }
 export type FilmInput = {
   title: string
   dateLabel: string
@@ -609,7 +611,13 @@ export function buildTimeline(inp: FilmInput): FilmOutput {
   if (music && typeof music.url === 'string' && music.url.trim()) {
     tracks.push({
       clips: [{
-        asset: { type: 'audio', src: music.url, volume: 0.8, effect: 'fadeOut' },
+        asset: {
+          type: 'audio',
+          src: music.url,
+          volume: Math.min(1, Math.max(0, finiteNumber(music.volume, 0.8))),
+          effect: 'fadeOut',
+          ...(finiteNumber(music.trimSec, 0) > 0 ? { trim: finiteNumber(music.trimSec, 0) } : {}),
+        },
         start: 0,
         length: totalSeconds,
       }],

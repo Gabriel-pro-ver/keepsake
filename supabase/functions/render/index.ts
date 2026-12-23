@@ -3,13 +3,48 @@
 import { admin, cors, json, SHOTSTACK, shotstackHeaders, userFrom } from '../_shared/lib.ts'
 import { buildTimeline, type FilmMusic } from './timeline.ts'
 
-// Licensed songs: set MUSIC_COZY=<https url> and MUSIC_COZY_BPM=<number> (same for PARTY, NOSTALGIC, TRAILER).
-function musicFor(vibe: string): FilmMusic | undefined {
+// Licensed songs. Each style can have several; a keepsake always gets the same one (picked from its id).
+// Best way: set MUSIC_<STYLE>_TRACKS to a JSON list, for example
+//   MUSIC_PARTY_TRACKS=[{"url":"https://.../a.mp3","bpm":160,"offset":0.06,"volume":0.5},
+//                       {"url":"https://.../b.mp3","bpm":125,"offset":4.87,"trim":4.87,"volume":0.75}]
+//   offset = where the first beat is in the song file, trim = seconds to skip at the start (cuts a long intro).
+// Older single-song secrets still work: MUSIC_<STYLE>, _BPM, _OFFSET, _TRIM, _VOLUME.
+type Track = { url: string; bpm: number; offset: number; trim: number; volume?: number }
+
+function tracksFor(vibe: string): Track[] {
   const key = vibe.toUpperCase()
-  const url = Deno.env.get(`MUSIC_${key}`) ?? (vibe === 'Trailer' ? Deno.env.get('MUSIC_COZY') : undefined)
-  if (!url) return undefined
-  const bpm = Number(Deno.env.get(`MUSIC_${key}_BPM`) ?? Deno.env.get('MUSIC_COZY_BPM') ?? 0)
-  return { url, bpm, firstBeatSec: Number(Deno.env.get(`MUSIC_${key}_OFFSET`) ?? 0) }
+  const list: Track[] = []
+  const raw = Deno.env.get(`MUSIC_${key}_TRACKS`)
+  if (raw) {
+    try {
+      const arr = JSON.parse(raw)
+      for (const t of Array.isArray(arr) ? arr : []) {
+        if (t && typeof t.url === 'string' && t.url.startsWith('https://')) {
+          list.push({ url: t.url, bpm: Number(t.bpm) || 0, offset: Number(t.offset) || 0, trim: Number(t.trim) || 0,
+            volume: t.volume === undefined ? undefined : Number(t.volume) })
+        }
+      }
+    } catch (e) { console.error(`MUSIC_${key}_TRACKS is not valid JSON`, String(e)) }
+  }
+  if (!list.length) {
+    const url = Deno.env.get(`MUSIC_${key}`)
+    if (url) {
+      const vol = Deno.env.get(`MUSIC_${key}_VOLUME`)
+      list.push({ url, bpm: Number(Deno.env.get(`MUSIC_${key}_BPM`) ?? 0), offset: Number(Deno.env.get(`MUSIC_${key}_OFFSET`) ?? 0),
+        trim: Number(Deno.env.get(`MUSIC_${key}_TRIM`) ?? 0), volume: vol ? Number(vol) : undefined })
+    }
+  }
+  return list
+}
+
+function musicFor(vibe: string, seed: string): FilmMusic | undefined {
+  const list = tracksFor(vibe)
+  if (!list.length) return undefined
+  let h = 0
+  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  const t = list[h % list.length]
+  // After trimming, the first beat sits (offset - trim) seconds into the film.
+  return { url: t.url, bpm: t.bpm, firstBeatSec: Math.max(0, t.offset - t.trim), trimSec: t.trim, volume: t.volume }
 }
 
 Deno.serve(async (req) => {
@@ -30,7 +65,7 @@ Deno.serve(async (req) => {
   const film = buildTimeline({
     title: k.title, dateLabel: k.date_label ?? '', fromName: k.from_name ?? '', endText: k.end_text ?? '', vibe: k.vibe,
     items: items.map((it: any) => ({ url: base + it.path, isVideo: it.is_video, caption: it.caption ?? '' })),
-    music: musicFor(k.vibe),
+    music: musicFor(k.vibe, String(k.id)),
   })
 
   const res = await fetch(`${SHOTSTACK()}/render`, {
